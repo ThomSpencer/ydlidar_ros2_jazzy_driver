@@ -1,51 +1,61 @@
 ![YDLIDAR](images/YDLidar.jpg  "YDLIDAR")
-# YDLIDAR ROS2 Driver
+# YDLIDAR ROS2 Jazzy Driver
 
-ydlidar_ros2_driver is a new ros package, which is designed to gradually become the standard driver package for ydlidar devices in the ros2 environment.
+`ydlidar_ros2_jazzy_driver` is a ROS2 package for YDLIDAR devices on Ubuntu 24.04 with ROS2 Jazzy.
 
-## How to [install ROS2](https://index.ros.org/doc/ros2/Installation)
-[ubuntu](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Install-Debians/)
+## Install ROS2 Jazzy
 
-[windows](https://index.ros.org/doc/ros2/Installation/Dashing/Windows-Install-Binary/)
+See the official [ROS2 Jazzy installation guide](https://docs.ros.org/en/jazzy/Installation.html).
 
-## How to Create a ROS2 workspace
-[Create a workspace](https://index.ros.org/doc/ros2/Tutorials/Colcon-Tutorial/#create-a-workspace)
+## Create a ROS2 workspace
+
+See the [ROS2 workspace tutorial](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html).
 
 
 ## Build & Install YDLidar SDK
 
-ydlidar_ros2_driver depends on YDLidar-SDK library. If you have never installed YDLidar-SDK library or it is out of date, you must first install YDLidar-SDK library. If you have installed the latest version of YDLidar-SDK, skip this step and go to the next step.
+ydlidar_ros2_jazzy_driver depends on YDLidar-SDK library. If you have never installed YDLidar-SDK library or it is out of date, you must first install YDLidar-SDK library. If you have installed the latest version of YDLidar-SDK, skip this step and go to the next step.
 
 1. Download or clone the [YDLIDAR/YDLidar-SDK](https://github.com/YDLIDAR/YDLidar-SDK) repository on GitHub.
-2. Compile and install the YDLidar-SDK under the ***build*** directory following `README.md` of YDLIDAR/YDLidar-SDK.
-
-## Build ydlidar_ros2_driver
-
-1. Clone ydlidar_ros2_driver master branch from github for old version: 
-
-   `git clone https://github.com/YDLIDAR/ydlidar_ros2_driver.git ydlidar_ros2_ws/src/ydlidar_ros2_driver`
-
-   Clone ydlidar_ros2_driver humble branch from github for humble,jazzy,etc: 
-
-   `git clone -b humble https://github.com/YDLIDAR/ydlidar_ros2_driver.git ydlidar_ros2_ws/src/ydlidar_ros2_driver`
-
-2. Build ydlidar_ros2_driver package :
+2. From the ROS workspace root (the directory containing `src`), build and install the SDK to a local prefix. Set `SDK_SRC` to wherever you cloned the SDK:
 
    ```
-   cd ydlidar_ros2_ws
-   colcon build --symlink-install
+   cd ~/ydlidar_ros2_ws
+   export SDK_SRC=/path/to/YDLidarSDK
+   export SDK_INSTALL="$PWD/ydlidar_sdk_install"
+   cmake -S "$SDK_SRC" -B "$SDK_SRC/build" -DCMAKE_INSTALL_PREFIX="$SDK_INSTALL"
+   cmake --build "$SDK_SRC/build" --parallel
+   cmake --install "$SDK_SRC/build"
    ```
+
+   Replace `/path/to/YDLidarSDK` with the actual SDK source directory. The SDK install prefix is outside `src`, so colcon will not treat it as a ROS package.
+
+## Clone ydlidar_ros2_jazzy_driver
+
+1. Clone ydlidar_ros2_jazzy_driver package for github : 
+
+   `git clone https://github.com/ThomSpencer/ydlidar_ros2_jazzy_driver.git ydlidar_ros2_ws/src/ydlidar_ros2_jazzy_driver`
+
+2. Build ydlidar_ros2_jazzy_driver package :
+
+   ```
+   cd ~/ydlidar_ros2_ws
+   source /opt/ros/jazzy/setup.bash
+   # Only needed if you installed the SDK to the local prefix above:
+   export CMAKE_PREFIX_PATH="$PWD/ydlidar_sdk_install${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+   colcon build --base-paths src --symlink-install
+   ```
+   Run colcon from the workspace root (the parent of `src`), not from inside `src`. `--base-paths src` limits package discovery to ROS packages in `src`, while keeping `build`, `install`, and `log` at the workspace root. If you previously sourced another workspace that has since moved or been removed, open a fresh terminal and source ROS again before building to clear its stale prefix paths.
    Note: install colcon [see](https://index.ros.org/doc/ros2/Tutorials/Colcon-Tutorial/#install-colcon)
 
-   ![CMAKE Finished](images/finished.png  "CMAKE Finished")
-
    <font color=Red size=4>>Note: If the following error occurs, Please install  [YDLIDAR/YDLidar-SDK](https://github.com/YDLIDAR/YDLidar-SDK) first.</font>
-
-   ![CMAKE ERROR](images/cmake_error.png  "CMAKE ERROR")
+   
+   If CMake cannot find `ydlidar_sdk`, verify that `CMAKE_PREFIX_PATH` includes
+   the SDK install prefix shown above.
 
 3. Package environment setup :
 
-   `source ./install/setup.bash`
+   `source install/setup.bash`
 
     Note: Add permanent workspace environment variables.
     It's convenientif the ROS2 environment variables are automatically added to your bash session every time a new shell is launched:
@@ -63,75 +73,72 @@ ydlidar_ros2_driver depends on YDLidar-SDK library. If you have never installed 
 
 5. Create serial port Alias [optional] 
     ```
-    chmod 0777 src/ydlidar_ros2_driver/startup/*
-    sudo sh src/ydlidar_ros2_driver/startup/initenv.sh
+	$chmod 0777 src/ydlidar_ros2_jazzy_driver/startup/*
+	$sudo sh src/ydlidar_ros2_jazzy_driver/startup/initenv.sh
     ```
     Note: After completing the previous operation, replug the LiDAR again.
 	
-## Configure LiDAR [Default parameter file](params/ydlidar.yaml)
-
+## Configure LiDAR [parameters](params/ydlidar.yaml)
 ```
-ydlidar_ros2_driver_node:
+ydlidar_ros2_jazzy_driver_node:
   ros__parameters:
     port: /dev/ttyUSB0
     frame_id: laser_frame
     ignore_array: ""
-    baudrate: 230400
+    baudrate: 115200
     lidar_type: 1
     device_type: 0
-    isSingleChannel: false
-    intensity: false
-    intensity_bit: 0
-    sample_rate: 9
+    sample_rate: 3
     abnormal_check_count: 4
     fixed_resolution: true
-    reversion: false
-    inverted: false
+    reversion: true
+    inverted: true
     auto_reconnect: true
-    support_motor_dtr: false
+    isSingleChannel: true
+    intensity: false
+    support_motor_dtr: true
     angle_max: 180.0
     angle_min: -180.0
-    range_max: 64.0
-    range_min: 0.01
+    range_max: 12.0
+    range_min: 0.1
     frequency: 10.0
     invalid_range_is_inf: false
     debug: false
 ```
 Note: It needs to be modified according to LiDAR actual situation.
 
-## Run ydlidar_ros2_driver
+## Run ydlidar_ros2_jazzy_driver
 
-##### Run ydlidar_ros2_driver using launch file
+##### Run ydlidar_ros2_jazzy_driver using launch file
 
 The command format is : 
 
- `ros2 launch ydlidar_ros2_driver [launch file].py`
+ `ros2 launch ydlidar_ros2_jazzy_driver [launch file].py`
 
 1. Connect LiDAR uint(s).
    ```
-   ros2 launch ydlidar_ros2_driver ydlidar_launch.py 
+   ros2 launch ydlidar_ros2_jazzy_driver ydlidar_launch.py 
    ```
    or 
 
    ```
-   launch $(ros2 pkg prefix ydlidar_ros2_driver)/share/ydlidar_ros2_driver/launch/ydlidar.py 
+   launch $(ros2 pkg prefix ydlidar_ros2_jazzy_driver)/share/ydlidar_ros2_jazzy_driver/launch/ydlidar.py 
    ```
 2. RVIZ 
    ```
-   ros2 launch ydlidar_ros2_driver ydlidar_launch_view.py 
+   ros2 launch ydlidar_ros2_jazzy_driver ydlidar_launch_view.py 
    ```
-    ![View](images/view.png  "View")
 
 3. echo scan topic
    ```
-   ros2 run ydlidar_ros2_driver ydlidar_ros2_driver_client or ros2 topic echo /scan
+   ros2 run ydlidar_ros2_jazzy_driver ydlidar_ros2_jazzy_driver_client or ros2 topic echo /scan
    ```
 
 #####  Launch file introduction
 
 The driver offers users a wealth of options when using different launch file. The launch file directory    
 
-is `"ydlidar_ros2_ws/src/ydlidar_ros2_driver/launch"`. All launch files are listed as below : 
+is `"ydlidar_ros2_ws/src/ydlidar_ros2_jazzy_driver/launch"`. All launch files are listed as below : 
 
 | launch file               | features                                                     |
 | ------------------------- | ------------------------------------------------------------ |
@@ -156,7 +163,7 @@ is `"ydlidar_ros2_ws/src/ydlidar_ros2_driver/launch"`. All launch files are list
 
 ## Configure ydlidar_ros_driver internal parameter
 
-The ydlidar_ros2_driver internal parameters are in the launch file, they are listed as below :
+The ydlidar_ros2_jazzy_driver internal parameters are in the launch file, they are listed as below :
 
 | Parameter name | Data Type | detail                                                       |
 | -------------- | ------- | ------------------------------------------------------------ |

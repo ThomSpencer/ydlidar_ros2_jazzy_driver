@@ -1,6 +1,6 @@
 # Copyright(c) 2020 eaibot limited.
 cmake_minimum_required(VERSION 3.5)
-project(ydlidar_ros2_driver C CXX)
+project(ydlidar_ros2_jazzy_driver C CXX)
 
 ##################ros2#############################################
 # Default to C++14
@@ -23,6 +23,11 @@ find_package(std_srvs REQUIRED)
 ############## YDLIDAR SDK START#####################################
 #find ydlidar_sdk package
 find_package(ydlidar_sdk REQUIRED)
+
+get_filename_component(
+  YDLIDAR_SDK_LIBRARY_DIRS
+  "${ydlidar_sdk_DIR}/../.."
+  ABSOLUTE)
 ############## YDLIDAR SDK END#####################################
 
 #Include directories
