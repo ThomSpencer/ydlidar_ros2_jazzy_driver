@@ -1,7 +1,7 @@
 ![YDLIDAR](images/YDLidar.jpg  "YDLIDAR")
 # YDLIDAR ROS2 Driver
 
-ydlidar_ros2_driver is a new ros package, which is designed to gradually become the standard driver package for ydlidar devices in the ros2 environment.
+ydlidar_ros2_jazzy_driver is a new ros package, which is designed to gradually become the standard driver package for ydlidar devices in the ros2 environment.
 
 ## How to [install ROS2](https://index.ros.org/doc/ros2/Installation)
 [ubuntu](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Install-Debians/)
@@ -14,23 +14,38 @@ ydlidar_ros2_driver is a new ros package, which is designed to gradually become 
 
 ## Compile & Install YDLidar SDK
 
-ydlidar_ros2_driver depends on YDLidar-SDK library. If you have never installed YDLidar-SDK library or it is out of date, you must first install YDLidar-SDK library. If you have installed the latest version of YDLidar-SDK, skip this step and go to the next step.
+ydlidar_ros2_jazzy_driver depends on YDLidar-SDK library. If you have never installed YDLidar-SDK library or it is out of date, you must first install YDLidar-SDK library. If you have installed the latest version of YDLidar-SDK, skip this step and go to the next step.
 
 1. Download or clone the [YDLIDAR/YDLidar-SDK](https://github.com/YDLIDAR/YDLidar-SDK) repository on GitHub.
-2. Compile and install the YDLidar-SDK under the ***build*** directory following `README.md` of YDLIDAR/YDLidar-SDK.
-
-## Clone ydlidar_ros2_driver
-
-1. Clone ydlidar_ros2_driver package for github : 
-
-   `git clone https://github.com/YDLIDAR/ydlidar_ros2_driver.git ydlidar_ros2_ws/src/ydlidar_ros2_driver`
-
-2. Build ydlidar_ros2_driver package :
+2. From the ROS workspace root (the directory containing `src`), build and install the SDK to a local prefix. Set `SDK_SRC` to wherever you cloned the SDK:
 
    ```
-   cd ydlidar_ros2_ws
-   colcon build --symlink-install
+   cd ~/ydlidar_ros2_ws
+   export SDK_SRC=/path/to/YDLidarSDK
+   export SDK_INSTALL="$PWD/ydlidar_sdk_install"
+   cmake -S "$SDK_SRC" -B "$SDK_SRC/build" -DCMAKE_INSTALL_PREFIX="$SDK_INSTALL"
+   cmake --build "$SDK_SRC/build" --parallel
+   cmake --install "$SDK_SRC/build"
    ```
+
+   Replace `/path/to/YDLidarSDK` with the actual SDK source directory. The SDK install prefix is outside `src`, so colcon will not treat it as a ROS package.
+
+## Clone ydlidar_ros2_jazzy_driver
+
+1. Clone ydlidar_ros2_jazzy_driver package for github : 
+
+   `git clone https://github.com/YDLIDAR/ydlidar_ros2_jazzy_driver.git ydlidar_ros2_ws/src/ydlidar_ros2_jazzy_driver`
+
+2. Build ydlidar_ros2_jazzy_driver package :
+
+   ```
+   cd ~/ydlidar_ros2_ws
+   source /opt/ros/jazzy/setup.bash
+   # Only needed if you installed the SDK to the local prefix above:
+   export CMAKE_PREFIX_PATH="$PWD/ydlidar_sdk_install${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+   colcon build --base-paths src --symlink-install
+   ```
+   Run colcon from the workspace root (the parent of `src`), not from inside `src`. `--base-paths src` limits package discovery to ROS packages in `src`, while keeping `build`, `install`, and `log` at the workspace root. If you previously sourced another workspace that has since moved or been removed, open a fresh terminal and source ROS again before building to clear its stale prefix paths.
    Note: install colcon [see](https://index.ros.org/doc/ros2/Tutorials/Colcon-Tutorial/#install-colcon)
 
    ![CMAKE Finished](images/finished.png  "CMAKE Finished")
@@ -41,7 +56,7 @@ ydlidar_ros2_driver depends on YDLidar-SDK library. If you have never installed 
 
 3. Package environment setup :
 
-   `source ./install/setup.bash`
+   `source install/setup.bash`
 
     Note: Add permanent workspace environment variables.
     It's convenientif the ROS2 environment variables are automatically added to your bash session every time a new shell is launched:
@@ -59,14 +74,14 @@ ydlidar_ros2_driver depends on YDLidar-SDK library. If you have never installed 
 
 5. Create serial port Alias [optional] 
     ```
-	$chmod 0777 src/ydlidar_ros2_driver/startup/*
-	$sudo sh src/ydlidar_ros2_driver/startup/initenv.sh
+	$chmod 0777 src/ydlidar_ros2_jazzy_driver/startup/*
+	$sudo sh src/ydlidar_ros2_jazzy_driver/startup/initenv.sh
     ```
     Note: After completing the previous operation, replug the LiDAR again.
 	
 ## Configure LiDAR [paramters](params/ydlidar.yaml)
 ```
-ydlidar_ros2_driver_node:
+ydlidar_ros2_jazzy_driver_node:
   ros__parameters:
     port: /dev/ttyUSB0
     frame_id: laser_frame
@@ -91,39 +106,39 @@ ydlidar_ros2_driver_node:
     invalid_range_is_inf: false
 ```
 
-## Run ydlidar_ros2_driver
+## Run ydlidar_ros2_jazzy_driver
 
-##### Run ydlidar_ros2_driver using launch file
+##### Run ydlidar_ros2_jazzy_driver using launch file
 
 The command format is : 
 
- `ros2 launch ydlidar_ros2_driver [launch file].py`
+ `ros2 launch ydlidar_ros2_jazzy_driver [launch file].py`
 
 1. Connect LiDAR uint(s).
    ```
-   ros2 launch ydlidar_ros2_driver ydlidar_launch.py 
+   ros2 launch ydlidar_ros2_jazzy_driver ydlidar_launch.py 
    ```
    or 
 
    ```
-   launch $(ros2 pkg prefix ydlidar_ros2_driver)/share/ydlidar_ros2_driver/launch/ydlidar.py 
+   launch $(ros2 pkg prefix ydlidar_ros2_jazzy_driver)/share/ydlidar_ros2_jazzy_driver/launch/ydlidar.py 
    ```
 2. RVIZ 
    ```
-   ros2 launch ydlidar_ros2_driver ydlidar_launch_view.py 
+   ros2 launch ydlidar_ros2_jazzy_driver ydlidar_launch_view.py 
    ```
     ![View](images/view.png  "View")
 
 3. echo scan topic
    ```
-   ros2 run ydlidar_ros2_driver ydlidar_ros2_driver_client or ros2 topic echo /scan
+   ros2 run ydlidar_ros2_jazzy_driver ydlidar_ros2_jazzy_driver_client or ros2 topic echo /scan
    ```
 
 #####  Launch file introduction
 
 The driver offers users a wealth of options when using different launch file. The launch file directory    
 
-is `"ydlidar_ros2_ws/src/ydlidar_ros2_driver/launch"`. All launch files are listed as below : 
+is `"ydlidar_ros2_ws/src/ydlidar_ros2_jazzy_driver/launch"`. All launch files are listed as below : 
 
 | launch file               | features                                                     |
 | ------------------------- | ------------------------------------------------------------ |
@@ -148,7 +163,7 @@ is `"ydlidar_ros2_ws/src/ydlidar_ros2_driver/launch"`. All launch files are list
 
 ## Configure ydlidar_ros_driver internal parameter
 
-The ydlidar_ros2_driver internal parameters are in the launch file, they are listed as below :
+The ydlidar_ros2_jazzy_driver internal parameters are in the launch file, they are listed as below :
 
 | Parameter name | Data Type | detail                                                       |
 | -------------- | ------- | ------------------------------------------------------------ |

@@ -80,7 +80,7 @@ struct LidarParams {
 class YDLidarNode : public rclcpp::Node
 {
 public:
-YDLidarNode() : Node("ydlidar_ros2_driver_node")
+YDLidarNode() : Node("ydlidar_ros2_jazzy_driver_node")
 {
   RCLCPP_INFO(get_logger(), "[YDLIDAR] Driver version: %s", ROS2_DRIVER_VERSION);
   node_name = get_name();
