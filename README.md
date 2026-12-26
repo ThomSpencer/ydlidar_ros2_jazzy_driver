@@ -1,15 +1,15 @@
 ![YDLIDAR](images/YDLidar.jpg  "YDLIDAR")
-# YDLIDAR ROS2 Driver
+# YDLIDAR ROS2 Jazzy Driver
 
-ydlidar_ros2_jazzy_driver is a new ros package, which is designed to gradually become the standard driver package for ydlidar devices in the ros2 environment.
+`ydlidar_ros2_jazzy_driver` is a ROS2 package for YDLIDAR devices on Ubuntu 24.04 with ROS2 Jazzy.
 
-## How to [install ROS2](https://index.ros.org/doc/ros2/Installation)
-[ubuntu](https://index.ros.org/doc/ros2/Installation/Dashing/Linux-Install-Debians/)
+## Install ROS2 Jazzy
 
-[windows](https://index.ros.org/doc/ros2/Installation/Dashing/Windows-Install-Binary/)
+See the official [ROS2 Jazzy installation guide](https://docs.ros.org/en/jazzy/Installation.html).
 
-## How to Create a ROS2 workspace
-[Create a workspace](https://index.ros.org/doc/ros2/Tutorials/Colcon-Tutorial/#create-a-workspace)
+## Create a ROS2 workspace
+
+See the [ROS2 workspace tutorial](https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html).
 
 
 ## Compile & Install YDLidar SDK
@@ -34,7 +34,7 @@ ydlidar_ros2_jazzy_driver depends on YDLidar-SDK library. If you have never inst
 
 1. Clone ydlidar_ros2_jazzy_driver package for github : 
 
-   `git clone https://github.com/YDLIDAR/ydlidar_ros2_jazzy_driver.git ydlidar_ros2_ws/src/ydlidar_ros2_jazzy_driver`
+   `git clone https://github.com/ThomSpencer/ydlidar_ros2_jazzy_driver.git ydlidar_ros2_ws/src/ydlidar_ros2_jazzy_driver`
 
 2. Build ydlidar_ros2_jazzy_driver package :
 
@@ -48,11 +48,10 @@ ydlidar_ros2_jazzy_driver depends on YDLidar-SDK library. If you have never inst
    Run colcon from the workspace root (the parent of `src`), not from inside `src`. `--base-paths src` limits package discovery to ROS packages in `src`, while keeping `build`, `install`, and `log` at the workspace root. If you previously sourced another workspace that has since moved or been removed, open a fresh terminal and source ROS again before building to clear its stale prefix paths.
    Note: install colcon [see](https://index.ros.org/doc/ros2/Tutorials/Colcon-Tutorial/#install-colcon)
 
-   ![CMAKE Finished](images/finished.png  "CMAKE Finished")
-
    <font color=Red size=4>>Note: If the following error occurs, Please install  [YDLIDAR/YDLidar-SDK](https://github.com/YDLIDAR/YDLidar-SDK) first.</font>
-
-   ![CMAKE ERROR](images/cmake_error.png  "CMAKE ERROR")
+   
+   If CMake cannot find `ydlidar_sdk`, verify that `CMAKE_PREFIX_PATH` includes
+   the SDK install prefix shown above.
 
 3. Package environment setup :
 
@@ -79,29 +78,29 @@ ydlidar_ros2_jazzy_driver depends on YDLidar-SDK library. If you have never inst
     ```
     Note: After completing the previous operation, replug the LiDAR again.
 	
-## Configure LiDAR [paramters](params/ydlidar.yaml)
+## Configure LiDAR [parameters](params/ydlidar.yaml)
 ```
 ydlidar_ros2_jazzy_driver_node:
   ros__parameters:
     port: /dev/ttyUSB0
     frame_id: laser_frame
     ignore_array: ""
-    baudrate: 230400
+    baudrate: 115200
     lidar_type: 1
     device_type: 0
-    sample_rate: 9
+    sample_rate: 3
     abnormal_check_count: 4
-    resolution_fixed: true
+    fixed_resolution: true
     reversion: true
     inverted: true
     auto_reconnect: true
-    isSingleChannel: false
+    isSingleChannel: true
     intensity: false
-    support_motor_dtr: false
+    support_motor_dtr: true
     angle_max: 180.0
     angle_min: -180.0
-    range_max: 64.0
-    range_min: 0.01
+    range_max: 12.0
+    range_min: 0.1
     frequency: 10.0
     invalid_range_is_inf: false
 ```
@@ -127,7 +126,6 @@ The command format is :
    ```
    ros2 launch ydlidar_ros2_jazzy_driver ydlidar_launch_view.py 
    ```
-    ![View](images/view.png  "View")
 
 3. echo scan topic
    ```
